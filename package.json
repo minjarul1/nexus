@@ -9,6 +9,7 @@
     "preview": "astro preview",
     "add": "node scripts/add-link.mjs",
     "logos": "node scripts/add-link.mjs --logos",
+    "check-links": "node scripts/check-links.mjs",
     "test": "node --test \"scripts/*.test.mjs\""
   },
   "dependencies": {

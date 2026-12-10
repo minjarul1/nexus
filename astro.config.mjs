@@ -19,6 +19,7 @@ export default defineConfig({
         "img-src 'self' https:",
         "font-src 'self'",
         "connect-src 'self'",
+        "manifest-src 'self'",
         "base-uri 'none'",
         "form-action 'none'",
       ],

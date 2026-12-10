@@ -20,6 +20,9 @@ const { title, description = 'A searchable collection of useful links' } = Astro
     <meta name="description" content={description} />
     <title>{`${title} | Nexus`}</title>
     <link rel="icon" type="image/svg+xml" href={link('icons/favicon.svg')} />
+    <link rel="manifest" href={link('manifest.webmanifest')} />
+    <link rel="apple-touch-icon" href={link('icons/app-192.png')} />
+    <meta name="theme-color" content="#14302a" />
     <script is:inline src={link('theme.js')}></script>
   </head>
   <body>

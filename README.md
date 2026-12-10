@@ -16,9 +16,11 @@ tags: php, beginners
 important
 ```
 
+**From your phone:** on Android, install the site from Chrome's menu (Add to Home screen, then Install). Nexus then appears when you tap Share on any page. The [Add a link](https://minjarul1.github.io/nexus/quick-add/) page also explains how to set this up on iPhone.
+
 **From a computer with this repo:** `npm run add -- https://example.com "my note"`, then commit and push.
 
-For the first two, the "Save link" workflow reads the website, writes a file in `content/findings/`, publishes the site and closes the issue. It only accepts issues opened by the repo owner. A link that is already saved is not added twice.
+Except from a computer, the "Save link" workflow reads the website, writes a file in `content/findings/`, publishes the site and closes the issue. It only accepts issues opened by the repo owner. A link that is already saved is not added twice.
 
 Some websites block automated visits. The link is still saved, but with fewer details.
 
@@ -47,6 +49,10 @@ My note about it.
 ```
 
 This repo is public, so everything saved here is public too.
+
+## Broken links
+
+Every Monday the "Check links" workflow visits each saved link. If a page or website is gone, it opens an issue called "Broken links", and closes it once everything works. Sites that only block robots or are briefly down are not reported. Run it any time from the Actions tab, or with `npm run check-links`.
 
 ## Security
 

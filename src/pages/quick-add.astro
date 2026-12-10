@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { REPO } from '../lib/bookmarks';
+import { link, REPO } from '../lib/bookmarks';
 
 const categories = ['AI', 'Design', 'Development', 'Learning', 'Tools', 'Video'];
 const bookmarklet = `javascript:void(window.open('${REPO}/issues/new?title='+encodeURIComponent(location.href)))`;
@@ -41,12 +41,26 @@ const bookmarklet = `javascript:void(window.open('${REPO}/issues/new?title='+enc
     <h2 class="section-title mt-14 mb-2">Save from any page</h2>
     <p class="text-soft mb-4">Drag this button to your browser's bookmarks bar. Click it on any website to save that page.</p>
     <a id="bookmarklet" href={bookmarklet} class="btn btn-quiet cursor-grab">Save to Nexus</a>
+
+    <h2 class="section-title mt-14 mb-2">Save from your phone</h2>
+    <p class="text-soft">On Android, open this site in Chrome, then choose Add to Home screen and Install from the menu. After that, Nexus appears when you tap Share on any page.</p>
+    <p class="text-soft mt-3">On iPhone, make a shortcut that accepts URLs from the Share Sheet, runs URL Encode on the link, and opens this address with the result at the end:</p>
+    <p class="note mt-3"><code>{new URL(link('quick-add/?url='), Astro.site).href}</code></p>
   </div>
 </BaseLayout>
 
 <script>
   const form = document.getElementById('add') as HTMLFormElement;
   const value = (id: string) => (document.getElementById(id) as HTMLInputElement).value.trim();
+
+  // Filled in when a page is shared to the app. Android often puts the link in "text".
+  const shared = new URLSearchParams(location.search);
+  const sharedLink = ['url', 'text', 'title'].map((key) => shared.get(key)?.match(/https?:\/\/\S+/)?.[0]).find(Boolean);
+  if (sharedLink) {
+    (document.getElementById('url') as HTMLInputElement).value = sharedLink;
+    history.replaceState(null, '', location.pathname);
+    document.getElementById('note')!.focus();
+  }
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();

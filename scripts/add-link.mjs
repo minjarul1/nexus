@@ -120,7 +120,7 @@ export async function assertPublic(href) {
   }
 }
 
-async function get(url, headers = {}) {
+export async function get(url, headers = {}) {
   const signal = AbortSignal.timeout(25_000);
   let res;
   for (let hop = 0; ; hop++) {
@@ -143,7 +143,10 @@ async function get(url, headers = {}) {
     if (target.origin !== new URL(url).origin) headers = { ...headers, authorization: undefined };
     url = target.href;
   }
-  if (!res.ok) throw new Error(`the site answered ${res.status}`);
+  if (!res.ok) {
+    await res.body?.cancel();
+    throw Object.assign(new Error(`the site answered ${res.status}`), { status: res.status });
+  }
   return res;
 }
 
@@ -268,12 +271,7 @@ export async function saveLogo(href) {
 
 /** npm run logos: fetches logos that are missing for links saved earlier. */
 export async function saveMissingLogos() {
-  for (const dir of CONTENT_DIRS.filter(existsSync)) {
-    for (const file of readdirSync(dir).filter((f) => f.endsWith('.md'))) {
-      const url = readFileSync(join(dir, file), 'utf8').match(/^url:\s*["']?(https?:[^"'\s]+)/m)?.[1];
-      if (url) console.log(`${file}: ${await saveLogo(url) || 'no logo found'}`);
-    }
-  }
+  for (const { slug, url } of savedLinks()) console.log(`${slug}: ${await saveLogo(url) || 'no logo found'}`);
 }
 
 // ---------- writing ----------
@@ -301,16 +299,20 @@ export function guessCategory(info) {
   return info.site === 'GitHub' ? 'Development' : 'Tools';
 }
 
+/** Every bookmark that has a link, as { slug, url }. */
+export function savedLinks() {
+  return CONTENT_DIRS.filter((dir) => existsSync(dir)).flatMap((dir) => readdirSync(dir)
+    .filter((f) => f.endsWith('.md'))
+    .map((f) => ({
+      slug: f.replace(/\.md$/, ''),
+      url: readFileSync(join(dir, f), 'utf8').match(/^url:\s*["']?(https?:[^"'\s]+)/m)?.[1],
+    }))
+    .filter(({ url }) => url));
+}
+
 export function findExisting(href) {
   const key = urlKey(href);
-  for (const dir of CONTENT_DIRS) {
-    if (!existsSync(dir)) continue;
-    for (const file of readdirSync(dir).filter((f) => f.endsWith('.md'))) {
-      const saved = readFileSync(join(dir, file), 'utf8').match(/^url:\s*["']?(https?:[^"'\s]+)/m)?.[1];
-      if (saved && urlKey(saved) === key) return file.replace(/\.md$/, '');
-    }
-  }
-  return null;
+  return savedLinks().find(({ url }) => urlKey(url) === key)?.slug ?? null;
 }
 
 export function toMarkdown(b) {
