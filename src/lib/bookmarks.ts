@@ -1,3 +1,5 @@
+import { existsSync, readdirSync } from 'node:fs';
+
 // Every Markdown file in content/findings and content/websites is a bookmark.
 export interface Bookmark {
   slug: string;
@@ -7,6 +9,8 @@ export interface Bookmark {
   description: string;
   url: string;
   domain: string;
+  /** Path of the saved logo, or '' when the website has none we can use. */
+  logo: string;
   category: string;
   platform: string;
   tags: string[];
@@ -24,6 +28,10 @@ export const REPO = 'https://github.com/minjarul1/nexus';
 /** Prefix an internal path with the site's base (/nexus). */
 export const link = (path = '') => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${path}`;
 
+// Logos are saved by scripts/add-link.mjs as <domain>.<type>.
+const logos = new Map((existsSync('public/logos') ? readdirSync('public/logos') : [])
+  .map((file) => [file.replace(/\.[a-z]+$/, ''), link(`logos/${file}`)]));
+
 const files = import.meta.glob<any>(['/content/findings/*.md', '/content/websites/*.md'], { eager: true });
 
 const isoDate = (value: unknown) =>
@@ -35,13 +43,15 @@ const webUrl = (value: unknown, allowed = /^https?:\/\//i) => (allowed.test(Stri
 const bookmarks: Bookmark[] = Object.entries(files).map(([path, file]) => {
   const f = file.frontmatter;
   const url = webUrl(f.url);
+  const domain = url ? new URL(url).hostname.replace(/^www\./, '') : '';
   const b = {
     slug: path.split('/').pop()!.replace(/\.md$/, ''),
     file: path.slice(1),
     title: f.title,
     description: f.description ?? '',
     url,
-    domain: url ? new URL(url).hostname.replace(/^www\./, '') : '',
+    domain,
+    logo: logos.get(domain) ?? '',
     category: f.category ?? 'Tools',
     platform: f.platform ?? '',
     tags: (f.tags ?? []).map(String),

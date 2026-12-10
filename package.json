@@ -8,6 +8,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "add": "node scripts/add-link.mjs",
+    "logos": "node scripts/add-link.mjs --logos",
     "test": "node --test \"scripts/*.test.mjs\""
   },
   "dependencies": {

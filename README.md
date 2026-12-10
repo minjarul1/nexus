@@ -22,6 +22,8 @@ For the first two, the "Save link" workflow reads the website, writes a file in 
 
 Some websites block automated visits. The link is still saved, but with fewer details.
 
+The website's logo is saved too, in `public/logos/`. Websites without a usable one get a letter instead. To fetch missing logos for older links, run `npm run logos`.
+
 ## Finding a link
 
 The home page searches titles, descriptions, tags, websites and notes as you type. Matching words are highlighted. Press `/` to jump to the search box.

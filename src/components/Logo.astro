@@ -1,0 +1,11 @@
+---
+import type { Bookmark } from '../lib/bookmarks';
+
+interface Props { bookmark: Bookmark }
+const { logo, domain, title } = Astro.props.bookmark;
+---
+
+{/* Decorative: the website's name is always written next to it. */}
+<span class="logo" aria-hidden="true">
+  {logo ? <img src={logo} alt="" width="28" height="28" loading="lazy" /> : (domain || title).charAt(0).toUpperCase()}
+</span>

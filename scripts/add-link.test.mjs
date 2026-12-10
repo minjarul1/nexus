@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { assertPublic, cleanUrl, guessCategory, parseHtml, parseNote, slugify, toMarkdown, urlKey } from './add-link.mjs';
+import { assertPublic, cleanUrl, findIcons, guessCategory, imageType, parseHtml, parseNote, slugify, toMarkdown, urlKey } from './add-link.mjs';
 
 test('strips tracking but keeps real parameters', () => {
   assert.equal(cleanUrl('https://a.com/x?utm_source=fb&id=2&fbclid=z'), 'https://a.com/x?id=2');
@@ -45,4 +45,19 @@ test('refuses to read private addresses', async () => {
     await assert.rejects(assertPublic(url), undefined, url);
   }
   await assertPublic('https://1.1.1.1/');
+});
+
+test('only accepts real pictures as logos', () => {
+  assert.equal(imageType(Buffer.from('89504e470d0a1a0a0000', 'hex')), 'png');
+  assert.equal(imageType(Buffer.from('RIFF1234WEBPVP8 ')), 'webp');
+  assert.equal(imageType(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script/></svg>')), '');
+  assert.equal(imageType(Buffer.from('<!DOCTYPE html>')), '');
+});
+
+test('picks the best logo first', () => {
+  const html = `<link rel="icon" sizes="16x16" href="/16.png"><link href='/touch.png' rel='apple-touch-icon'>
+    <link rel="icon" sizes="64x64" href="/64.png?a=1&amp;b=2"><link rel="stylesheet" href="/x.css">`;
+  assert.deepEqual(findIcons(html, 'https://a.com/'), [
+    'https://a.com/64.png?a=1&b=2', 'https://a.com/touch.png', 'https://a.com/16.png', 'https://a.com/favicon.ico',
+  ]);
 });

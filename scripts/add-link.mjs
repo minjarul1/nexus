@@ -15,7 +15,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const OUT_DIR = join(ROOT, 'content', 'findings');
 const CONTENT_DIRS = [OUT_DIR, join(ROOT, 'content', 'websites')];
+const LOGO_DIR = join(ROOT, 'public', 'logos');
 const MAX_BYTES = 3_000_000;
+const MAX_LOGO_BYTES = 200_000;
 const TRACKING = /^(utm_.+|fbclid|gclid|igshid|mc_cid|mc_eid|si|ref_src)$/i;
 
 // ---------- input ----------
@@ -145,14 +147,18 @@ async function get(url, headers = {}) {
   return res;
 }
 
-async function readText(res) {
+async function readBytes(res, max) {
   const chunks = [];
   let size = 0;
-  for await (const chunk of res.body) {
+  for await (const chunk of res.body ?? []) {
     chunks.push(chunk);
-    if ((size += chunk.length) > MAX_BYTES) break;
+    if ((size += chunk.length) > max) break;
   }
-  const buf = Buffer.concat(chunks);
+  return Buffer.concat(chunks);
+}
+
+async function readText(res) {
+  const buf = await readBytes(res, MAX_BYTES);
   const charset = res.headers.get('content-type')?.match(/charset=["']?([\w-]+)/i)?.[1]
     || buf.subarray(0, 2048).toString('latin1').match(/<meta[^>]+charset=["']?([\w-]+)/i)?.[1] || 'utf-8';
   try { return new TextDecoder(charset).decode(buf); } catch { return buf.toString('utf8'); }
@@ -204,6 +210,70 @@ export async function describe(href) {
     return { title: decodeURIComponent(url.pathname.split('/').pop() || url.hostname) };
   }
   return parseHtml(await readText(res), res.url || href);
+}
+
+// ---------- logos ----------
+
+/** File type from the bytes themselves. SVG is refused: it can carry scripts, and we host these files. */
+export function imageType(buf) {
+  const hex = buf.subarray(0, 12).toString('hex');
+  if (hex.startsWith('89504e470d0a1a0a')) return 'png';
+  if (hex.startsWith('ffd8ff')) return 'jpg';
+  if (hex.startsWith('00000100')) return 'ico';
+  if (hex.startsWith('47494638')) return 'gif';
+  if (hex.startsWith('52494646') && hex.endsWith('57454250')) return 'webp';
+  return '';
+}
+
+/** Icon addresses named by a page, best first: the smallest that is still sharp at 64px. */
+export function findIcons(html, pageUrl) {
+  const icons = [];
+  for (const [tag] of html.matchAll(/<link\b(?:"[^"]*"|'[^']*'|[^'">])*>/gi)) {
+    const attr = (name) => tag.match(new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`, 'i'))?.slice(1).find(Boolean) ?? '';
+    const rel = attr('rel').toLowerCase().split(/\s+/);
+    const touch = rel.some((x) => x.startsWith('apple-touch-icon'));
+    if (!touch && !rel.includes('icon')) continue;
+    const size = parseInt(attr('sizes'), 10) || (touch ? 180 : 32);
+    try { icons.push({ size, url: new URL(cleanText(attr('href'), 2000), pageUrl).href }); } catch { /* not an address */ }
+  }
+  const rank = ({ size }) => (size >= 64 ? size : 10_000 - size);
+  return [...new Set([...icons.sort((a, b) => rank(a) - rank(b)).map((i) => i.url), new URL('/favicon.ico', pageUrl).href])];
+}
+
+/** Saves the website's logo once per domain. Returns the file name, or '' if there is none to use. */
+export async function saveLogo(href) {
+  const { origin, hostname } = new URL(href);
+  const name = hostname.replace(/^www\./, '').replace(/[^a-z0-9.-]/g, '');
+  const saved = existsSync(LOGO_DIR) && readdirSync(LOGO_DIR).find((f) => f.replace(/\.[a-z]+$/, '') === name);
+  if (saved) return saved;
+
+  let icons = [`${origin}/favicon.ico`];
+  try {
+    const res = await get(`${origin}/`, { accept: 'text/html' });
+    icons = findIcons(await readText(res), res.url || origin);
+  } catch { /* still try the usual address */ }
+
+  for (const icon of icons.slice(0, 5)) {
+    try {
+      const buf = await readBytes(await get(icon), MAX_LOGO_BYTES);
+      const type = imageType(buf);
+      if (!type || buf.length > MAX_LOGO_BYTES) continue;
+      mkdirSync(LOGO_DIR, { recursive: true });
+      writeFileSync(join(LOGO_DIR, `${name}.${type}`), buf);
+      return `${name}.${type}`;
+    } catch { /* try the next one */ }
+  }
+  return '';
+}
+
+/** npm run logos: fetches logos that are missing for links saved earlier. */
+export async function saveMissingLogos() {
+  for (const dir of CONTENT_DIRS.filter(existsSync)) {
+    for (const file of readdirSync(dir).filter((f) => f.endsWith('.md'))) {
+      const url = readFileSync(join(dir, file), 'utf8').match(/^url:\s*["']?(https?:[^"'\s]+)/m)?.[1];
+      if (url) console.log(`${file}: ${await saveLogo(url) || 'no logo found'}`);
+    }
+  }
 }
 
 // ---------- writing ----------
@@ -283,12 +353,16 @@ export async function save(rawUrl, noteText = '') {
     highlights: info.highlights,
     note: extra.note,
   }));
+  await saveLogo(url).catch(() => ''); // a missing logo must not stop the save
   return { status: problem ? 'partial' : 'saved', slug, title, problem };
 }
 
 // ---------- command line ----------
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (isMain && process.argv[2] === '--logos') {
+  await saveMissingLogos();
+} else if (isMain) {
   const fromIssue = process.env.ISSUE_TITLE !== undefined;
   const input = fromIssue ? process.env.ISSUE_TITLE : process.argv[2] || '';
   const note = fromIssue ? process.env.ISSUE_BODY || '' : process.argv.slice(3).join(' ');

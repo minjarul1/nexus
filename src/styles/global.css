@@ -85,9 +85,16 @@
 
   /* One saved link. The title's link covers the row; Open sits above it. */
   .row {
-    @apply relative grid items-start gap-x-6 gap-y-2 py-5 border-t border-line;
-    grid-template-columns: minmax(0, 1fr) auto;
+    @apply relative grid items-start gap-x-3 sm:gap-x-5 gap-y-2 py-5 border-t border-line;
+    grid-template-columns: auto minmax(0, 1fr) auto;
   }
+  /* Always white, because many logos are dark and drawn for a white page. */
+  .logo {
+    @apply inline-flex items-center justify-center size-11 rounded-md border border-line text-xl font-bold;
+    background: #ffffff;
+    color: #14302a;
+  }
+  .logo img { @apply size-7 object-contain; }
   .row:hover .row-link { text-decoration: underline; text-underline-offset: 0.18em; }
   .row-link::after { content: ''; position: absolute; inset: 0; }
 

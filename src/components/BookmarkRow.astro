@@ -1,4 +1,5 @@
 ---
+import Logo from './Logo.astro';
 import { link, type Bookmark } from '../lib/bookmarks';
 
 interface Props { bookmark: Bookmark; heading?: 'h2' | 'h3' }
@@ -6,6 +7,7 @@ const { bookmark: b, heading: Heading = 'h2' } = Astro.props;
 ---
 
 <article class="row" data-bookmark data-search={b.searchText} data-category={b.category}>
+  <Logo bookmark={b} />
   <div class="min-w-0">
     <Heading class="text-xl font-semibold leading-snug break-words">
       <a href={link(`findings/${b.slug}/`)} class="row-link" data-mark>{b.title}</a>
