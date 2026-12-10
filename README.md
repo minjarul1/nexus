@@ -1,149 +1,70 @@
-# NEXUS
+# Nexus
 
-Personal Discovery & Knowledge OS
+My personal bookmarks: paste a link, get a searchable entry.
 
-Capture what you discover. Connect what you know.
+Live site: https://minjarul1.github.io/nexus/
 
----
+## Saving a link
 
-## Overview
+**From the site:** open [Add a link](https://minjarul1.github.io/nexus/quick-add/), paste the link and press Save. GitHub opens with everything filled in; press its Create button.
 
-NEXUS is a static personal knowledge management system built with Astro. It helps you capture, organize, and discover your learning journey.
-
-## Features
-
-- 📝 **Findings** - Capture discoveries with rich metadata
-- 🚀 **Projects** - Track your work in progress
-- 🌐 **Library** - Save useful websites and tools
-- 💡 **Ideas** - Capture raw thoughts before they fade
-- 📅 **Today** - Timeline view of your daily discoveries
-- ⭐ **Important** - Highlight critical findings
-- 🔍 **Search** - Full-text search across all content
-- 📱 **Responsive** - Works on all devices
-- 🌙 **Dark Theme** - Easy on the eyes
-
-## Technology
-
-- **Astro** - Static site generator
-- **TypeScript** - Type safety
-- **Tailwind CSS** - Utility-first styling
-- **Markdown/MDX** - Content management
-- **GitHub Pages** - Free hosting
-
-## Architecture
+**From GitHub (also works in the mobile app):** open a new issue in this repo and paste the link as the title. Anything in the description becomes your note. These lines are optional:
 
 ```
-nexus/
-├── .github/workflows/     # GitHub Actions deployment
-├── public/                # Static assets
-├── src/
-│   ├── components/        # Reusable UI components
-│   ├── layouts/           # Page layouts
-│   ├── pages/             # Astro pages
-│   └── styles/            # Global CSS
-├── content/               # Markdown content
-│   ├── findings/
-│   ├── projects/
-│   ├── websites/
-│   └── ideas/
-├── astro.config.mjs       # Astro configuration
-├── tailwind.config.js     # Tailwind configuration
-└── package.json
+category: Learning
+tags: php, beginners
+important
 ```
 
-## Content Structure
+**From a computer with this repo:** `npm run add -- https://example.com "my note"`, then commit and push.
 
-Each content item uses Markdown frontmatter:
+For the first two, the "Save link" workflow reads the website, writes a file in `content/findings/`, publishes the site and closes the issue. It only accepts issues opened by the repo owner. A link that is already saved is not added twice.
+
+Some websites block automated visits. The link is still saved, but with fewer details.
+
+## Finding a link
+
+The home page searches titles, descriptions, tags, websites and notes as you type. Matching words are highlighted. Press `/` to jump to the search box.
+
+## Editing or deleting
+
+Use "Edit or delete on GitHub" at the bottom of any bookmark. Each one is a Markdown file:
 
 ```yaml
 ---
-title: "Title Here"
-type: finding          # finding, project, website, idea
-category: AI
-tags:
-  - ai
-  - open-source
-date: 2026-09-16
-importance: high       # normal, high
-status: saved          # raw, exploring, developed, archived
-url: https://example.com
+title: "Excalidraw"
+description: "Virtual whiteboard for sketching diagrams"
+url: "https://excalidraw.com/"
+category: "Tools"
+tags: ["whiteboard"]
+date: "2026-12-10"
+importance: "normal"   # or "high"
 ---
+
+My note about it.
 ```
 
-## How to Add Content
+This repo is public, so everything saved here is public too.
 
-### Adding a Finding
+## Security
 
-1. Create a new markdown file in `content/findings/`
-2. Use the slug as the filename (e.g., `my-finding.md`)
-3. Add frontmatter and content
-4. Create a page in `src/pages/findings/my-finding.md`
+- Every page has a Content-Security-Policy: scripts, styles and fonts only come from this site. Saved bookmarks may show a preview picture from the saved website.
+- Only issues opened by the repo owner can save a link. Text read from websites is treated as untrusted, and links to private network addresses are not read.
+- GitHub Actions are pinned to exact commits, and only the deploy job can publish the site. Dependabot proposes updates monthly.
 
-### Adding a Project
+## Development
 
-1. Create a new markdown file in `content/projects/`
-2. Include status (active, planning, completed) and progress percentage
-3. Add related resources and notes
-
-### Adding a Website
-
-1. Create a new markdown file in `content/websites/`
-2. Include URL, description, and categories
-3. Add tags for easy filtering
-
-### Adding an Idea
-
-1. Create a new markdown file in `content/ideas/`
-2. Set status: raw, exploring, developing, converted, archived
-3. Capture the core concept before it fades
-
-## Local Development
+Needs Node 22.23.4 or newer.
 
 ```bash
-# Install dependencies
 npm install
-
-# Start development server
-npm run dev
-
-# Build for production
+npm run dev      # local site
+npm test         # tests for the link reader
 npm run build
-
-# Preview production build
-npm run preview
 ```
 
-## GitHub Pages Deployment
-
-The site automatically deploys to GitHub Pages when you push to the main branch.
-
-1. Push your changes to GitHub
-2. GitHub Actions will build and deploy
-3. Your site will be live at: `https://minjarul1.github.io/nexus`
-
-## Search
-
-This version uses a simple client-side search. For larger sites, consider adding:
-
-- Pagefind for full-text search
-- Algolia for advanced search
-- GitHub Issues as a submission queue
-
-## Roadmap
-
-- [ ] Full-text search with Pagefind
-- [ ] AI-powered categorization
-- [ ] Knowledge graph visualization
-- [ ] Public submissions via GitHub Issues
-- [ ] Analytics dashboard
-- [ ] Mobile app companion
-- [ ] Export to Obsidian/Notion
+Built with Astro and Tailwind CSS. Pushing to `master` publishes to GitHub Pages.
 
 ## License
 
-MIT License - Feel free to use this for your own knowledge system.
-
----
-
-Built with ❤️ by Minjarul
-# Nexus - Personal Knowledge OS
+MIT

@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getBookmarks, link, REPO, type Bookmark } from '../../lib/bookmarks';
+
+export function getStaticPaths() {
+  return getBookmarks().map((bookmark) => ({ params: { slug: bookmark.slug }, props: { bookmark } }));
+}
+
+const b = Astro.props.bookmark as Bookmark;
+const { Content } = b;
+const details = [
+  ['Category', b.category],
+  ['Works on', b.platform],
+  ['By', b.author],
+  ['Saved', b.date],
+].filter(([, value]) => value);
+---
+
+<BaseLayout title={b.title} description={b.description || undefined}>
+  <article>
+    <a href={link()} class="inline-flex items-center min-h-11 text-accent underline">All links</a>
+
+    <h1 class="page-title mt-3 max-w-[24ch]">{b.title}</h1>
+    {b.description && <p class="text-xl text-soft mt-5 max-w-[60ch] break-words">{b.description}</p>}
+    {b.url && (
+      <a href={b.url} target="_blank" rel="noopener noreferrer" class="btn mt-7 max-w-full">
+        <span class="truncate">Open {b.domain}</span>
+      </a>
+    )}
+
+    <div class="mt-12 grid gap-x-12 gap-y-10 md:grid-cols-[minmax(0,1fr)_13rem]">
+      <div class="min-w-0 space-y-10">
+        {b.image && (
+          <img id="preview" src={b.image} alt="" referrerpolicy="no-referrer" class="w-full max-h-96 object-cover rounded-md border border-line" />
+        )}
+        <div class="note"><Content /></div>
+        {b.highlights.length > 0 && (
+          <section>
+            <h2 class="section-title mb-3">Highlights</h2>
+            <div class="note"><ul>{b.highlights.map((h) => <li>{h}</li>)}</ul></div>
+          </section>
+        )}
+      </div>
+
+      <aside class="space-y-6">
+        <dl class="space-y-4">
+          {b.important && <div><dt class="font-semibold">Important</dt><dd class="text-soft">Yes</dd></div>}
+          {details.map(([name, value]) => <div><dt class="font-semibold">{name}</dt><dd class="text-soft break-words">{value}</dd></div>)}
+        </dl>
+        {b.tags.length > 0 && (
+          <ul class="flex flex-wrap gap-2" aria-label="Tags">
+            {b.tags.map((t) => <li><a class="tag" href={link(`?q=${encodeURIComponent(t)}`)}>{t}</a></li>)}
+          </ul>
+        )}
+        <a class="inline-flex items-center min-h-11 text-accent underline" href={`${REPO}/edit/master/${b.file}`}>Edit or delete on GitHub</a>
+      </aside>
+    </div>
+  </article>
+</BaseLayout>
+
+<script>
+  // Some sites refuse to show their picture elsewhere; drop it instead of a broken image.
+  const preview = document.getElementById('preview') as HTMLImageElement | null;
+  const drop = () => preview?.remove();
+  if (preview?.complete && !preview.naturalWidth) drop();
+  else preview?.addEventListener('error', drop);
+</script>

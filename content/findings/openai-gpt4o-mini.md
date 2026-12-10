@@ -1,7 +1,9 @@
 ---
 title: "OpenAI GPT-4o Mini"
+description: "A cost-efficient multimodal model with exceptional performance and 128K token context window."
 type: "finding"
 category: "AI"
+platform: "Cross-platform"
 tags:
   - "ai"
   - "openai"

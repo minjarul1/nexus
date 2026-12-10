@@ -1,167 +1,42 @@
 ---
-const currentPage = Astro.url.pathname;
+import { link } from '../lib/bookmarks';
+
+const items = [
+  { path: '', label: 'All links' },
+  { path: 'important/', label: 'Important' },
+  { path: 'today/', label: 'By date' },
+  { path: 'projects/', label: 'Projects' },
+  { path: 'ideas/', label: 'Ideas' },
+];
+const current = Astro.url.pathname.replace(/\/?$/, '/');
 ---
 
-<header class="header glass sticky top-0 z-40 border-b border-white/10">
-  <div class="header-inner max-w-[1400px] mx-auto px-6 py-4">
-    <div class="header-left">
-      <button id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Toggle menu">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-        </svg>
+<header class="border-b border-line">
+  <div class="mx-auto max-w-5xl px-4 sm:px-8 flex flex-wrap items-center gap-x-6 pt-3 md:py-3">
+    <a href={link()} class="inline-flex items-center gap-2 min-h-11 text-2xl font-bold">
+      <img src={link('icons/favicon.svg')} alt="" width="28" height="28" />
+      Nexus
+    </a>
+    <nav aria-label="Main" class="order-last md:order-none w-full md:w-auto">
+      <ul class="flex flex-wrap -mx-2 md:mx-0">
+        {items.map(({ path, label }) => (
+          <li><a href={link(path)} class="nav-link" aria-current={current === link(path) ? 'page' : undefined}>{label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="ml-auto flex items-center gap-1">
+      <button id="theme-toggle" class="icon-btn" aria-label="Switch between light and dark">
+        <svg class="size-5" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" /></svg>
       </button>
-      <div class="logo">
-        <span class="logo-icon">N</span>
-        <span class="logo-text">NEXUS</span>
-      </div>
-      <div class="system-status">
-        <span class="status-dot"></span>
-        <span class="status-text">SYSTEM ONLINE</span>
-      </div>
-    </div>
-    <div class="header-right">
-      <span class="ref-number">NX-{new Date().getFullYear()}-{String(Math.floor(Math.random() * 9999)).padStart(4, '0')}</span>
-      <a href="/nexus/important" class="btn-secondary">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-        </svg>
-        Add New
-      </a>
-      <button
-        id="theme-toggle"
-        class="theme-toggle"
-        aria-label="Toggle theme"
-        title="Toggle dark/light theme"
-      >
-        <svg class="icon-sun w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-        </svg>
-        <svg class="icon-moon w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-        </svg>
-      </button>
+      <a href={link('quick-add/')} class="btn">Add a link</a>
     </div>
   </div>
 </header>
 
 <script>
-  const btn = document.getElementById('mobile-menu-btn');
-  const sidebar = document.querySelector('.sidebar');
-
-  if (btn && sidebar) {
-    btn.addEventListener('click', () => {
-      sidebar.classList.toggle('open');
-    });
-    document.addEventListener('click', (e) => {
-      if (!sidebar.contains(e.target) && !btn.contains(e.target)) {
-        sidebar.classList.remove('open');
-      }
-    });
-  }
-
-  // Theme toggle
-  const themeToggle = document.getElementById('theme-toggle');
-  if (themeToggle) {
-    themeToggle.addEventListener('click', () => {
-      const html = document.documentElement;
-      const current = html.getAttribute('data-theme');
-      const next = current === 'dark' ? 'light' : 'dark';
-      html.setAttribute('data-theme', next);
-      localStorage.setItem('nexus-theme', next);
-    });
-  }
+  document.getElementById('theme-toggle')!.addEventListener('click', () => {
+    const root = document.documentElement;
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('nexus-theme', root.dataset.theme); } catch { /* storage is blocked */ }
+  });
 </script>
-
-<style>
-  .header {
-    background: rgba(6,8,12,0.8);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border-bottom: 1px solid rgba(255,255,255,0.07);
-  }
-  [data-theme="light"] .header {
-    background: rgba(248,250,252,0.85);
-  }
-  .header-inner {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-  }
-  .header-left {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-  .logo {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .logo-icon {
-    width: 32px;
-    height: 32px;
-    background: linear-gradient(135deg, #00E5FF 0%, #8B5CF6 100%);
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 700;
-    font-size: 16px;
-    color: #06080C;
-  }
-  .logo-text {
-    font-size: 18px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    color: var(--text-primary);
-  }
-  .system-status {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 10px;
-    background: rgba(0,229,255,0.08);
-    border: 1px solid rgba(0,229,255,0.2);
-    border-radius: 20px;
-    font-size: 11px;
-    font-family: 'JetBrains Mono', monospace;
-    color: #00E5FF;
-  }
-  .status-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #00E5FF;
-    animation: pulse 2s infinite;
-  }
-  @keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.4; }
-  }
-  .header-right {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .ref-number {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    color: var(--text-muted);
-    padding: 4px 8px;
-    background: rgba(255,255,255,0.03);
-    border-radius: 4px;
-  }
-  .mobile-menu-btn {
-    display: none;
-    background: none;
-    border: none;
-    color: var(--text-primary);
-    cursor: pointer;
-    padding: 4px;
-  }
-  @media (max-width: 1024px) {
-    .mobile-menu-btn { display: flex; align-items: center; justify-content: center; }
-    .ref-number { display: none; }
-  }
-</style>

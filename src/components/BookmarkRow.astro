@@ -1,0 +1,26 @@
+---
+import { link, type Bookmark } from '../lib/bookmarks';
+
+interface Props { bookmark: Bookmark; heading?: 'h2' | 'h3' }
+const { bookmark: b, heading: Heading = 'h2' } = Astro.props;
+---
+
+<article class="row" data-bookmark data-search={b.searchText} data-category={b.category}>
+  <div class="min-w-0">
+    <Heading class="text-xl font-semibold leading-snug break-words">
+      <a href={link(`findings/${b.slug}/`)} class="row-link" data-mark>{b.title}</a>
+      {b.important && (
+        <svg class="inline-block ml-1 h-4 w-3 align-baseline text-accent" viewBox="0 0 12 16" role="img" aria-label="Important"><path d="M0 0h12v16l-6-4-6 4z" fill="currentColor" /></svg>
+      )}
+    </Heading>
+    {b.description && <p class="mt-1 text-soft max-w-[68ch] break-words" data-mark>{b.description}</p>}
+    <p class="mt-2 flex flex-wrap gap-x-5 text-base text-soft">
+      {b.domain && <span class="text-accent" data-mark>{b.domain}</span>}
+      <span data-mark>{b.category}</span>
+      <time datetime={b.date}>{b.date}</time>
+    </p>
+  </div>
+  {b.url && (
+    <a href={b.url} target="_blank" rel="noopener noreferrer" class="btn btn-quiet relative z-10" aria-label={`Open ${b.title}`}>Open</a>
+  )}
+</article>

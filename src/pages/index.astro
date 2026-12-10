@@ -1,153 +1,106 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getFindings } from '../lib/collections/findings';
-import type { Finding } from '../lib/collections/findings';
-const findings = getFindings();
-const latest = findings.slice(0, 6);
-const categories = [...new Set(findings.map(f => f.category))];
+import BookmarkRow from '../components/BookmarkRow.astro';
+import { getBookmarks, link } from '../lib/bookmarks';
+
+const bookmarks = getBookmarks();
+const categories = [...new Set(bookmarks.map((b) => b.category))].sort();
 ---
 
-<BaseLayout>
-  <div class="max-w-7xl mx-auto px-6 py-12">
-    {/* Hero Section */}
-    <div class="text-center mb-20 space-y-8">
-      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/10 border border-accent/20 text-accent text-sm font-mono">
-        <span class="w-2 h-2 rounded-full bg-accent animate-pulse"></span>
-        Knowledge Base v1.0
-      </div>
-      
-      <h1 class="text-5xl md:text-7xl font-bold text-primary tracking-tight">
-        Your Second
-        <span class="bg-gradient-to-r from-accent to-violet-400 bg-clip-text text-transparent"> Brain</span>
-      </h1>
-      
-      <p class="text-xl md:text-2xl text-secondary max-w-3xl mx-auto leading-relaxed">
-        A curated knowledge base for discoveries worth remembering. Track tools, insights, and ideas across your journey.
-      </p>
-      
-      <div class="flex flex-wrap justify-center gap-4 pt-4">
-        <a href="/nexus/findings" class="group inline-flex items-center gap-3 px-8 py-4 bg-accent hover:bg-accent/90 text-primary font-semibold rounded-xl transition-all duration-200 hover:scale-105 hover:shadow-xl hover:shadow-accent/20">
-          Explore Findings
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-          </svg>
-        </a>
-        <a href="#latest" class="inline-flex items-center gap-2 px-8 py-4 border border-white/10 hover:bg-white/5 text-primary font-semibold rounded-xl transition-all duration-200 hover:scale-105">
-          Browse Archive
-        </a>
-      </div>
-      
-      {/* Stats */}
-      <div class="grid grid-cols-3 gap-8 max-w-lg mx-auto pt-12">
-        <div class="text-center">
-          <div class="text-3xl font-bold text-primary">{findings.length}</div>
-          <div class="text-sm text-muted">Findings</div>
-        </div>
-        <div class="text-center">
-          <div class="text-3xl font-bold text-primary">{categories.length}</div>
-          <div class="text-sm text-muted">Categories</div>
-        </div>
-        <div class="text-center">
-          <div class="text-3xl font-bold text-primary">2026</div>
-          <div class="text-sm text-muted">Active</div>
-        </div>
-      </div>
+<BaseLayout title="All links">
+  <h1 class="page-title">Find a saved link</h1>
+
+  <div role="search" class="mt-6">
+    <label for="search" class="sr-only">Search saved links</label>
+    <input id="search" type="search" class="field text-xl sm:text-2xl sm:py-4" placeholder="Search names, topics, notes" autocomplete="off" aria-keyshortcuts="/" />
+  </div>
+
+  <div class="mt-4 mb-8 flex flex-wrap items-center gap-1">
+    <div class="flex flex-wrap gap-1" role="group" aria-label="Filter by category">
+      <button class="filter" data-filter="" aria-pressed="true">All</button>
+      {categories.map((c) => <button class="filter" data-filter={c} aria-pressed="false">{c}</button>)}
     </div>
+    <p id="count" class="ml-auto text-soft" aria-live="polite">{bookmarks.length} links</p>
+  </div>
 
-    {/* Categories */}
-    <section class="mb-16">
-      <div class="flex items-center justify-between mb-8">
-        <h2 class="text-2xl font-bold text-primary">Categories</h2>
-        <a href="/nexus/findings" class="text-sm text-accent hover:underline">View all</a>
-      </div>
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {categories.map((cat: string, idx: number) => {
-          const colors = ['from-cyan-500 to-blue-600', 'from-purple-500 to-violet-600', 'from-emerald-500 to-teal-600'];
-          const catCount = findings.filter(f => f.category === cat).length;
-          return (
-            <a href={`/nexus/findings?category=${encodeURIComponent(cat)}`} 
-               class="group p-6 rounded-2xl border border-white/10 bg-surface-carbon/50 backdrop-blur-xl hover:border-white/20 transition-all duration-300 hover:scale-105">
-              <div class={`w-12 h-12 rounded-xl bg-gradient-to-br ${colors[idx % colors.length]} mb-4 group-hover:scale-110 transition-transform`}></div>
-              <div class="text-lg font-semibold text-primary mb-1">{cat}</div>
-              <div class="text-sm text-muted">{catCount} {catCount === 1 ? 'finding' : 'findings'}</div>
-            </a>
-          );
-        })}
-      </div>
-    </section>
+  {bookmarks.map((b) => <BookmarkRow bookmark={b} />)}
 
-    {/* Latest Findings */}
-    <section id="latest" class="mb-16">
-      <div class="flex items-center justify-between mb-8">
-        <h2 class="text-2xl font-bold text-primary">Latest Findings</h2>
-        <a href="/nexus/findings" class="text-sm text-accent hover:underline">View all</a>
-      </div>
-      
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {latest.map((f: Finding) => {
-          const categoryColors = {
-            'AI': 'from-purple-500 to-violet-600',
-            'Tools': 'from-cyan-500 to-blue-600',
-            'Projects': 'from-emerald-500 to-teal-600',
-          };
-          const categoryBg = {
-            'AI': 'bg-purple-500/10 text-purple-400 border-purple-500/20',
-            'Tools': 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20',
-            'Projects': 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
-          };
-          return (
-            <a href={`/nexus/findings/${f.slug}`} 
-               class="group p-6 rounded-2xl border border-white/10 bg-surface-carbon/50 backdrop-blur-xl hover:border-white/20 transition-all duration-300 hover:scale-105">
-              <div class="flex items-start justify-between mb-4">
-                <span class={`px-3 py-1 rounded-full text-xs font-semibold border ${categoryBg[f.category]}`}>
-                  {f.category}
-                </span>
-                <span class="text-xs text-muted font-mono">{f.date}</span>
-              </div>
-              <h3 class="text-xl font-bold text-primary mb-2 group-hover:text-accent transition-colors">{f.title}</h3>
-              <p class="text-sm text-secondary line-clamp-2">{f.description}</p>
-              <div class="flex flex-wrap gap-2 mt-4">
-                {f.tags.slice(0, 3).map((tag: string) => (
-                  <span class="text-xs px-2 py-1 rounded-md bg-white/5 text-muted">{tag}</span>
-                ))}
-              </div>
-            </a>
-          );
-        })}
-      </div>
-    </section>
-
-    {/* Quick Links */}
-    <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <a href="/nexus/findings" class="p-6 rounded-2xl border border-white/10 bg-surface-carbon/50 backdrop-blur-xl hover:border-accent/30 transition-all duration-300 group">
-        <div class="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-        </div>
-        <h3 class="text-lg font-semibold text-primary mb-2">Search Findings</h3>
-        <p class="text-sm text-secondary">Browse through {findings.length} curated discoveries</p>
-      </a>
-      
-      <a href="/nexus/roadmap" class="p-6 rounded-2xl border border-white/10 bg-surface-carbon/50 backdrop-blur-xl hover:border-accent/30 transition-all duration-300 group">
-        <div class="w-12 h-12 rounded-xl bg-violet-500/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
-          </svg>
-        </div>
-        <h3 class="text-lg font-semibold text-primary mb-2">Roadmap</h3>
-        <p class="text-sm text-secondary">Track upcoming features and improvements</p>
-      </a>
-      
-      <a href="/nexus/about" class="p-6 rounded-2xl border border-white/10 bg-surface-carbon/50 backdrop-blur-xl hover:border-accent/30 transition-all duration-300 group">
-        <div class="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        </div>
-        <h3 class="text-lg font-semibold text-primary mb-2">About</h3>
-        <p class="text-sm text-secondary">Learn about Nexus and how to contribute</p>
-      </a>
-    </section>
+  <div id="empty" class="border-t border-line py-12" hidden>
+    <p class="section-title">Nothing matches that search</p>
+    <p class="text-soft mt-2 mb-6">Try fewer words, or save a new link.</p>
+    <div class="flex flex-wrap gap-3">
+      <button id="clear" class="btn">Clear search</button>
+      <a href={link('quick-add/')} class="btn btn-quiet">Add a link</a>
+    </div>
   </div>
 </BaseLayout>
+
+<script>
+  const input = document.getElementById('search') as HTMLInputElement;
+  const count = document.getElementById('count')!;
+  const empty = document.getElementById('empty')!;
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-bookmark]')];
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const params = new URLSearchParams(location.search);
+  let category = params.get('category') ?? '';
+  if (!chips.some((c) => c.dataset.filter === category)) category = '';
+  input.value = params.get('q') ?? '';
+
+  // Marks matching words like a highlighter pen, without touching the page's HTML.
+  function mark(words: string[]) {
+    if (!('highlights' in CSS)) return;
+    const ranges: Range[] = [];
+    for (const el of document.querySelectorAll('[data-bookmark]:not([hidden]) [data-mark]')) {
+      const node = el.firstChild;
+      const text = node?.textContent?.toLowerCase() ?? '';
+      // Lowercasing can change the length of a few scripts; skip those.
+      if (!node || text.length !== node.textContent!.length) continue;
+      for (const word of words) {
+        for (let at = text.indexOf(word); at !== -1; at = text.indexOf(word, at + word.length)) {
+          const range = new Range();
+          range.setStart(node, at);
+          range.setEnd(node, at + word.length);
+          ranges.push(range);
+        }
+      }
+    }
+    CSS.highlights.set('search', new Highlight(...ranges));
+  }
+
+  function update() {
+    // Every word must appear somewhere, in any order.
+    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const card of cards) {
+      const match = (!category || card.dataset.category === category)
+        && words.every((w) => card.dataset.search!.includes(w));
+      card.hidden = !match;
+      if (match) shown++;
+    }
+    for (const chip of chips) chip.setAttribute('aria-pressed', String(chip.dataset.filter === category));
+    count.textContent = shown === cards.length ? `${shown} links` : `${shown} of ${cards.length} links`;
+    empty.hidden = shown > 0;
+    mark(words);
+
+    const next = new URLSearchParams();
+    if (input.value.trim()) next.set('q', input.value.trim());
+    if (category) next.set('category', category);
+    history.replaceState(null, '', next.size ? `?${next}` : location.pathname);
+  }
+
+  input.addEventListener('input', update);
+  for (const chip of chips) chip.addEventListener('click', () => { category = chip.dataset.filter!; update(); });
+  document.getElementById('clear')!.addEventListener('click', () => {
+    input.value = '';
+    category = '';
+    update();
+    input.focus();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '/' && !(e.target as HTMLElement).closest('input, textarea, select')) {
+      e.preventDefault();
+      input.focus();
+    }
+  });
+  update();
+</script>

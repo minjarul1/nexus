@@ -1,47 +1,108 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+:root {
+  color-scheme: light;
+  --page: #edf1ee;
+  --surface: #ffffff;
+  --ink: #14302a;
+  --soft: #3f5a53;
+  --line: #c9d5cf;
+  --field: #7a938a;
+  --accent: #0b6b52;
+  --on-accent: #ffffff;
+  /* The highlighter. Only search matches and selected text use it. */
+  --marker: #ffd93b;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #12261f;
+  --surface: #1a3229;
+  --ink: #eaf2ec;
+  --soft: #b3c6be;
+  --line: #31493f;
+  --field: #6f8a7f;
+  --accent: #86dcbd;
+  --on-accent: #12261f;
+}
+
+@theme inline {
+  --font-sans: 'Anek Bangla Variable', system-ui, sans-serif;
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+}
 
 @layer base {
   body {
-    @apply bg-background text-primary font-primary antialiased;
+    @apply bg-page text-ink font-sans antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.5;
   }
-  
-  ::selection {
-    @apply bg-accent/20 text-accent;
-  }
+  [hidden] { display: none !important; }
+  button, select, summary { cursor: pointer; }
+  ::selection, ::highlight(search) { background-color: var(--marker); color: #14302a; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 }
 
 @layer components {
-  .card {
-    @apply bg-surface border border-white/10 rounded-2xl p-6 hover:border-white/20 transition-all duration-200 hover:shadow-lg hover:shadow-accent/5;
+  .page-title {
+    font-size: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem);
+    font-weight: 700;
+    font-stretch: 85%;
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
   }
-  
-  .btn-primary {
-    @apply bg-accent text-background px-6 py-3 rounded-xl font-medium hover:bg-accent/90 transition-colors duration-200 flex items-center gap-2;
+  .section-title { @apply text-2xl font-semibold leading-tight; font-stretch: 90%; }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 min-h-11 px-5 py-2 rounded-md font-semibold border border-transparent;
+    background: var(--accent);
+    color: var(--on-accent);
   }
-  
-  .btn-secondary {
-    @apply bg-transparent border border-white/20 text-primary px-6 py-3 rounded-xl font-medium hover:border-white/40 transition-colors duration-200;
+  .btn:hover { background: color-mix(in srgb, var(--accent) 88%, var(--ink)); }
+  .btn-quiet { background: transparent; color: var(--ink); border-color: var(--field); }
+  .btn-quiet:hover { background: var(--surface); }
+  .icon-btn { @apply inline-flex items-center justify-center size-11 rounded-md text-soft hover:text-ink; }
+
+  .nav-link { @apply inline-flex items-center min-h-11 px-2 md:px-3 text-base md:text-[1.0625rem] text-soft whitespace-nowrap hover:text-ink; }
+  .nav-link[aria-current] { @apply text-ink font-semibold; box-shadow: inset 0 -3px 0 var(--accent); }
+
+  .field {
+    @apply w-full bg-surface rounded-md px-4 py-3 text-ink;
+    border: 1px solid var(--field);
   }
-  
-  .tag {
-    @apply inline-flex items-center px-3 py-1 rounded-full text-xs font-mono bg-surface-secondary border border-white/10 text-secondary;
+  .field::placeholder { color: var(--soft); opacity: 1; }
+  .field:focus-visible { outline-offset: -1px; }
+
+  .filter { @apply min-h-11 px-3 rounded-md text-soft hover:text-ink; }
+  .filter[aria-pressed='true'] { @apply bg-ink text-page font-semibold; }
+
+  /* One saved link. The title's link covers the row; Open sits above it. */
+  .row {
+    @apply relative grid items-start gap-x-6 gap-y-2 py-5 border-t border-line;
+    grid-template-columns: minmax(0, 1fr) auto;
   }
-  
-  .tag-accent {
-    @apply bg-accent/10 border-accent/30 text-accent;
-  }
-  
-  .input {
-    @apply bg-surface border border-white/10 rounded-xl px-4 py-3 text-primary placeholder-muted focus:outline-none focus:border-accent/50 focus:ring-1 focus:ring-accent/50 transition-all;
-  }
-  
-  .nav-item {
-    @apply flex items-center gap-3 px-4 py-3 rounded-xl text-secondary hover:text-primary hover:bg-white/5 transition-all;
-  }
-  
-  .nav-item.active {
-    @apply text-primary bg-white/10;
-  }
+  .row:hover .row-link { text-decoration: underline; text-underline-offset: 0.18em; }
+  .row-link::after { content: ''; position: absolute; inset: 0; }
+
+  .tag { @apply inline-flex items-center min-h-9 px-3 rounded-md border border-line text-soft hover:text-ink; }
+
+  /* Notes written in Markdown */
+  .note { @apply leading-relaxed; max-width: 68ch; overflow-wrap: anywhere; }
+  .note > * + * { margin-top: 1rem; }
+  .note h1 { display: none; }
+  .note h2 { @apply text-xl font-semibold; margin-top: 2rem; }
+  .note ul { @apply list-disc pl-5; }
+  .note ol { @apply list-decimal pl-5; }
+  .note li + li { margin-top: 0.25rem; }
+  .note .contains-task-list { @apply list-none pl-0; }
+  .note input[type='checkbox'] { accent-color: var(--accent); margin-right: 0.5rem; }
+  .note a { color: var(--accent); text-decoration: underline; }
+  .note code { @apply bg-surface border border-line rounded px-1.5 py-0.5 text-[0.9em]; }
 }

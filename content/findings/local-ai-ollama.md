@@ -1,7 +1,9 @@
 ---
 title: "Local AI with Ollama"
+description: "Run AI models locally on your machine with complete privacy and no internet required."
 type: "finding"
 category: "AI"
+platform: "Cross-platform"
 tags:
   - "ai"
   - "local"

@@ -1,0 +1,18 @@
+---
+// Projects and ideas: Markdown files shown in full, newest first.
+interface Props { files: any[] }
+const entries = Astro.props.files.sort((a, b) => String(b.frontmatter.date).localeCompare(String(a.frontmatter.date)));
+---
+
+{entries.map(({ frontmatter: f, Content }) => (
+  <article class="border-t border-line py-8">
+    <h2 class="section-title">{f.title}</h2>
+    <p class="mt-2 flex flex-wrap gap-x-5 text-soft">
+      <span class="capitalize">{f.status}</span>
+      <span>{f.category}</span>
+      <time datetime={f.date}>{f.date}</time>
+      {f.github && <a href={f.github} class="text-accent underline">View on GitHub</a>}
+    </p>
+    <div class="note mt-5"><Content /></div>
+  </article>
+))}
